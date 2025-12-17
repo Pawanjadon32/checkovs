@@ -1,0 +1,53 @@
+name: Terraform Yaml Pawan Pipeline
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - Modules/resource_group/**'
+
+parammeters:
+  - name: versionOption
+    displayName: Default publishing version
+    type: string
+    default: patch
+    values:
+      - major
+      - minor
+      - patch
+
+  - name: customVersion
+    displayName: -OR- Custom publish version
+    type: string
+    default: "_"
+
+  - name: removeDeployment
+    displayName: Remove resources post-deployment
+    type: boolean
+    default: true
+
+  - name: runValidation
+    displayName: Run Validation Stage
+    type: boolean
+    default: true
+
+  - name: custodianShortName
+    displayName: Custodian Short Name
+    default: KTK
+    values:
+      - KTK
+      - ABC
+
+  - name: deploymentEnvironment
+    displayName: deployment Environment (prod or NonProd)
+    default: Nonprod
+    values:
+      - Nonprod
+      - Prod
+
+  - name: lockId
+    displayName: Lock Id for Terraform State
+    type: string
+    default: " "

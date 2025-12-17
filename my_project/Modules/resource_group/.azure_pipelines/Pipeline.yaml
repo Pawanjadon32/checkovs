@@ -1,0 +1,21 @@
+name: Terraform Yaml Pawan Pipeline
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - 'Module/resource_group/**'
+      - 'Module/storage_account/**'
+      - 'Module/virtual_network/**'
+      - 'Module/virtual_machine/**'
+      - 'Module/network_interface/**'
+      - 'Module/public_ip/**'
+      - 'Module/NSG/**'
+      - 'Module/Key_Vault/**'
+      - 'Module/Log_Analytics_Workspace/**'
+      - 'Module/Automation_Account/**'
+      - 'Module/Monitor_Alert/**'
+      - 'Module/Diagnostics_Settings/**'
+      - 'Pipeline.yaml'
