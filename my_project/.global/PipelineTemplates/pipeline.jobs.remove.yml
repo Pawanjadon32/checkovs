@@ -176,7 +176,7 @@ jobs:
             provider: 'azurerm'
             command: 'plan'
             workingDirectory: '$(modulePath)/deployTest'
-            commandOptions: --var-file="./.inputs/${{ parameters.custodianShortName }}_${{ parameters.deploymentEnvironment }}.tfvars" --destroy
+            commandOptions: --var-file="./.inputs/${{ parameters.custodianShortName }}_${{ parameters.deploymentEnvironment }}.tfvars" --destroy -out=destroy_plan -input=false'
             environmentAzureRmUseIdTokenGeneration: true
             backendAzureRmUseIdTokenGeneration: true
             environmentServiceNameAzureRM: '$(serviceConnection)'
@@ -193,8 +193,8 @@ jobs:
           inputs:
             provider: 'azurerm'
             command: 'destroy'
-            workingDirectory: "$(modulePath)/deployTest"
-            commandOptions: --var-file="./.inputs/${{ parameters.custodianShortName }}_${{ parameters.deploymentEnvironment }}.tfvars" -auto-approve
+            workingDirectory: '$(modulePath)/deployTest'
+            commandOptions: '--var-file="./.inputs/${{ parameters.custodianShortName }}_${{ parameters.deploymentEnvironment }}.tfvars" -auto-approve'
             environmentAzureRmUseIdTokenGeneration: true
             backendAzureRmUseIdTokenGeneration: true
             environmentServiceNameAzureRM: '$(serviceConnection)'
