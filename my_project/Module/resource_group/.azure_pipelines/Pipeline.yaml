@@ -52,5 +52,75 @@ parammeters:
     type: string
     default: " "
 
-stages:
-  
+variables:
+  - template: ../../../.global/global-variables.yaml
+    parammeters:
+      custodianShortName: "${{ parameters.custodianShortName }}"
+      deploymentEnvironment: "${{ parameters.deploymentEnvironment }}"
+
+  - name: moduleName
+    value: resource_group
+
+  - name: versionOption
+    value: ${{ parameters.versionOption }}
+
+  - name: custodianShortName
+    value: ${{ parameters.custodianShortName }}
+
+  - name: deploymentEnvironment
+    value: ${{ parameters.deploymentEnvironment }} 
+
+stages:  
+ - stage: Validation
+   condition: "${{ parameters.runValidation }}"
+   jobs:
+     - template: ../../../.global/PipelineTemplates/pipeline.jobs.validate.yml
+       parameters: 
+         deploymentBlocks:
+           - path: "$(parametersPath)/parameters.json
+         install_tools: "$(install_tools)
+         install_terraform: "$(install_terraform)
+         skipSuperLinter: false
+         FailOnFindings: "${{ parameters.failOnFindings }}
+
+ - stage: "Deployment_Plan"
+   condition: "not(failed('Validation'))"
+   displayName: "Deployment Plan"
+   jobs: 
+     - template: ../../../.global/PipelineTemplates/pipeline.jobs.deploy.yml
+       parameters:
+         removeDeployment: "${{ parameters.removeDeployment }}"
+         lockId: "${{ parameters.lockId }}"
+         planOnly: true
+         environment_ado: "Plan_only_AllCustodian"
+         displayName: "Deployment_Plan"
+
+ - stage: Deployment_apply
+   condition: "and(not(failed('Validation')), succeeded ('Deployment_Plan'))"
+   displayName: "Deployment Apply"
+   jobs: 
+     - template: ../../../.global/PipelineTemplates/pipeline.jobs.deploy.yml
+       parameters: 
+         removeDeployment: "${{ parameters.removeDeployment }}"
+         lockId: "${{ parameters.lockId }}"
+         environment_ado: "${{ parameters.custodianShortName }}_${{ parameters.deploymentEnvironment }}"
+         displayName: "Deployment_apply"
+
+ - stage: "Publishing"
+   condition: "and(succeeded(), or (eq(variables['Build.SourceBranch'], 'refs/heads/develop'), eq(variables['Build.SourceBranch'], 'develop')))"
+   displayName: "Publishing (Only develop)"
+   dependsOn: "Deployment_apply"
+   jobs: 
+     - template: ../../../.global/PipelineTemplates/pipeline.jobs.publish.yml
+       parameters: 
+         versionOption: "${{ parameters.versionOption }}"
+         customVersion: "${{ parameters.customVersion }}"
+          ## TODO: Add support for UI Custom versioning
+
+ - stage: "Removal"
+   dependsOn: "Deployment_apply"
+   condition: "and(${{ parameters.removeDeployment}}, succeededOrFailed('Deployment_apply'))"
+   jobs:
+     - template: ../../../.global/PipelineTemplates/pipeline.jobs.remove.yml
+       parameters:
+         environment_ado: "${{ parameters.custodianShortName }}_${{ parameters.deploymentEnvironment }}"
