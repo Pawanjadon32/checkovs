@@ -1,0 +1,48 @@
+parameters:
+  - name: custodianShortName
+    default: KTK
+    values:
+      - KTK
+      - SBX
+  - name: deploymentEnvironment
+    values:
+      - Prod
+      - NonProd
+    default: NonProd
+
+variables:
+  vmImage: ubuntu-latest
+  poolName: 'Self-Hosted-Pool'
+  modulesRepository: Modernization_Terraform
+  modulesPath: Modules
+  modulePath: \((modulesPath)/\)(moduleName)
+  prefixModule: "adh-iac-terraform"
+  maximumRemovalRetries: 3 # Maximum number of retries to remove a resources in one pipeline run
+  
+  # SECTION: Versioning Configuration Artifact Feed
+  vstsFeedName: "ADH-IAC-MODULES"
+  vstsFeedProject: "$(System.TeamProject)"
+  vstsFeedOrganization: "AnalyticsDataHub"
+  
+  # SECTION: Backend Configuration
+  serviceConnection: "{{ parameters.custodianShortName }}_{{ parameters.deploymentEnvironment }}"
+  backendContainerName: components-state
+  backendStateKey: \((moduleName).tfstate)
+  agent_pool: $(poolName)
+  ${{ if eq(parameters['deploymentEnvironment'], 'Prod') }}:
+    agent_pool_demand: "${{ parameters.custodianShortName }}_Prod"
+  ${{ if eq(parameters['deploymentEnvironment'], 'NonProd') }}:
+    agent_pool_demand: "${{ parameters.custodianShortName }}_NonProd"
+  ${{ if eq(parameters['custodianShortName'], 'SBX') }}:
+    backendResourceGroupName: ADH_CORE_SBX_ADLS
+    backendStorageAccountName: adhcoresbxadlsnonprd
+    custodianShortName: SBX
+    subscriptionId: "b73aa9a0-f6d7-4aeb-a1ad-0c9a062a4767"
+  ${{ if eq(parameters['custodianShortName'], 'ABC') }}:
+    backendResourceGroupName: ADH_CORE_KTK_ADLS
+    backendStorageAccountName: adhcoresbxadlsnonprd
+    custodianShortName: KTK
+    subscriptionId: "b73aa9a0-f6d7-4aeb-a1ad-0c9a062a4767"
+
+  ## SECTION: Terraform Variable Configuration
+  TF VAR Variables: '{ "TF VAR coreplatform subscription id": "77a3a15d-1a42-4c25-951a-f38a8766cb5f" },
