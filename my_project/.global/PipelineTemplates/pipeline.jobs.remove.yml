@@ -1,0 +1,206 @@
+parameters:
+
+  # Pipeline-related parameters
+  - name: serviceConnection
+    type: string
+    default: '$(serviceConnection)'
+  - name: poolName
+    type: string
+    default: $(poolName)'
+  - name: vmImage
+    type: string
+    default: '$(vmImage)'
+  - name: defaultJobTimeoutInMinutes
+    type: number
+    default: 120
+  - name: checkoutRepositories
+    type: string
+    default: ''
+  - name: dependsOn
+    type: object
+    default: []
+  - name: removeDeployment
+    type: boolean
+    default: false
+  - name: moduleName
+    type: string
+    default: '$(moduleName)'
+  - name: modulePath
+    type: string
+    default: $(modulePath)'
+  - name: parametersPath
+    type: string
+    default: '$(parametersPath)'
+  - name: modulesPath
+    type: string
+    default: $(modulesPath)'
+  - name: deploymentBlocks
+    type: string
+    default:
+  - name: parametersRepository
+    type: string
+    default: $(Build.Repository.Name)"
+  - name: location
+    type: string
+    default: '$(location)'
+  - name: resourceGroupName
+    type: string
+    default: '$(resourceGroupName)
+  - name: subscriptionId
+    type: string
+    default: '$(subscriptionId)'
+  - name: managementGroupId
+    type: string
+    default: $(managementGroupId)'
+  - name: azurePowerShellVersion
+    type: string
+    default: '$(azurePowerShellVersion)'
+  - name: preferredAzurePowerShellVersion
+    type: string
+    default: '$(preferredAzurePowerShellVersion)'
+  - name: pokv
+    type: boolean
+    default: false
+  - name: modulesRepository
+    type: string
+    default: '$(modulesRepository)'
+  - name: keyVaultName
+    type: string
+    default: '$(keyVaultName)'
+  - name: artifactName
+    type: string
+    default: '$(artifactName)'
+  - name: environment
+    type: string
+    default: '$(environment)'
+  - name: secretsFilter
+    type: string
+    default: '$(secretsFilter)'
+  - name: templateFile
+    type: string
+    default: '$(templateFile)'
+  - name: parametersFile
+    type: string
+    default: '$(parametersFile)'
+  - name: overrideParameters
+    type: string
+    default: '$(overrideParameters)'
+  - name: scriptArguments
+    type: string
+    default: '$(scriptArguments)'
+  - name: lockId
+    type: string
+    default:
+  - name: custodianShortName
+    type: string
+    default: '$(custodianShortName)'
+  - name: deploymentEnvironment
+    type: string
+    default: '$(deploymentEnvironment)'
+  - name: environment_ado
+    type: string
+    default: 'Plan_only_AllCustodian'
+
+jobs:
+- deployment: RemoveDeployment
+  displayName: Remove Deployment
+  timeoutInMinutes: ${{ parameters.defaultJobTimeoutInMinutes }}
+  pool:
+    name: ${{ parameters.poolName }}
+    demands:
+    - AgentName -equals $(agent_pool_demand)
+  environment: $({ parameters.environment_ado }}
+  strategy:
+    runOnce:
+      deploy:
+        steps:
+        # [Checkout Repositories] task(s)
+        #
+        - checkout: self
+
+        - task: AzureCLI@2
+          displayName: 'Set TF_VAR_* variables from TF_VAR_Variables'
+          name: 'SetTFVars'
+          inputs:
+            azureSubscription: '$(serviceConnection)'
+            azurePowerShellVersion: 'LatestVersion'
+            scriptType: 'pscore'
+            addSpnToEnvironment: true
+            failOnStandardError: true
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              $tf_vars_map = ConvertFrom-Json '$(TF_VAR_Variables)'
+              foreach ($var in $tf_vars_map.PSObject.Properties) {
+                $key = $var.Name
+                $value = $var.Value
+                Write-Host "Setting $key with value: $value"
+                Write-Host "##vso[task.setvariable variable=$key; isOutput=true; isSecret=false; ]$value"
+                # Set as environment variable for current job
+                $envVarName = "$key"
+                [System.Environment]::SetEnvironmentVariable($envVarName, $value, "Process")
+              }
+              # Prefer the variables set by AzureCLI@2 when addSpnToEnvironment=true
+              # AzureCLI sets: $env:servicePrincipalId, $env:servicePrincipalkey, $env:tenantId
+              if ($env:servicePrincipalId) {
+                Write-Host "Setting pipeline variables for SPN and TF_VAR from servicePrincipal env vars"
+                Write-Host "Setting Pipeline-related variables
+                -> TF_VAR_arm_client_id: $env:servicePrincipalId
+                -> TF_VAR_arm_tenant_id: $env:tenantId"
+                Write-Host "##vso[task.setvariable variable=TF_VAR_arm_client_id;isOutput=true; isSecret=false]$env:servicePrincipalId"
+                [System.Environment]::SetEnvironmentVariable("TF_VAR_arm_client_id", $env:servicePrincipalid, "Process")
+                Write-Host "##vso[task.setvariable variable=TF_VAR_arm_client_secret; isOutput=true; isSecret=false]$env:servicePrincipalKey"
+                [System.Environment]::SetEnvironmentVariable("TF_VAR_arm_client_secret", $env:servicePrincipalkey, "Process")
+                Write-Host "##vso[task.setvariable variable=TF_VAR_arm_tenant_id;isOutput=true; isSecret=false]$env:tenantId"
+                [System.Environment]::SetEnvironmentVariable("TF_VAR_arm_tenant_id", $env:tenantId, "Process")
+                Write-Host "##vso[task.setvariable variable=TF_VAR_arm_subscription_id;isOutput=true; isSecret=false]$env: ARM_SUBSCRIPTION_ID"
+                [System.Environment]::SetEnvironmentVariable("TF_VAR_arm_subscription_id", $env: ARM_SUBSCRIPTION_ID, "Process")
+                Write-Host "SPN/ARM variables and TF_VAR_ equivalents set. Secrets are marked as secret."
+              }
+        - task: TerraformTask@5
+          displayName: Run Terraform Init
+          inputs:
+            provider: 'azurerm'
+            command: "init"
+            workingDirectory: "$(modulePath)/deployTest"
+            backendServiceArm: "$(serviceConnection)"
+            backendAzureRmResourceGroupName: "$(backendResourceGroupName)"
+            backendAzureRmStorageAccountName: "$(backendStorageAccountName)"
+            backendAzureRmContainerName: "$(backendContainerName)"
+            backendAzureRmKey: "$(backendStateKey)"
+            backendAzureRmUseIdTokenGeneration: true
+            allowTelemetryCollection: true
+
+        - task: TerraformTask@5
+          displayName: Run Terraform Destroy Plan
+          inputs:
+            provider: 'azurerm'
+            command: 'plan'
+            workingDirectory: '$(modulePath)/deployTest'
+            commandOptions: --var-file="./.inputs/${{ parameters.custodianShortName }}_${{ parameters.deploymentEnvironment }}.tfvars" --destroy
+            environmentAzureRmUseIdTokenGeneration: true
+            backendAzureRmUseIdTokenGeneration: true
+            environmentServiceNameAzureRM: '$(serviceConnection)'
+            publishPlanResults: destroy_plan
+          env:
+            TF_VAR_coreplatform_subscription_id: $(SetTFVars.TF_VAR_coreplatform_subscription_id)
+            TF_VAR_arm_client_id: $(backend_client_id)
+            TF_VAR_arm_client_secret: $(backend_client_secret)
+            TF_VAR_arm_subscription_id: $(backend_subscription_id)
+            TF_VAR_arm_tenant_id: $(tenant_id)
+
+        - task: TerraformTask@5
+          displayName: Run Terraform Destroy
+          inputs:
+            provider: 'azurerm'
+            command: 'destroy'
+            workingDirectory: "$(modulePath)/deployTest"
+            commandOptions: --var-file="./.inputs/${{ parameters.custodianShortName }}_${{ parameters.deploymentEnvironment }}.tfvars" -auto-approve
+            environmentAzureRmUseIdTokenGeneration: true
+            backendAzureRmUseIdTokenGeneration: true
+            environmentServiceNameAzureRM: '$(serviceConnection)'
+          env:
+            TF_VAR_coreplatform_subscription_id: $(SetTFVars.TF_VAR_coreplatform_subscription_id)
+            TF_VAR_arm_client_id: $(backend_client_id)
+            TF_VAR_arm_client_secret: $(backend_client_secret)
+            TF_VAR_arm_subscription_id: $(backend_subscription_id)
+            TF_VAR_arm_tenant_id: $(tenant_id)

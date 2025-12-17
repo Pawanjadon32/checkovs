@@ -1,0 +1,44 @@
+parameters:
+  serviceConnection: '$(serviceConnection)'
+  poolName: '$(poolName)'
+  vmImage: '$(vmImage)'
+  defaultJobTimeoutInMinutes: 120
+  deploymentBlocks: ''
+  checkoutRepositories: ''
+  modulePath: '$(modulePath)'
+  moduleName: '$(moduleName)'
+  modulesPath: '$(modulesPath)'
+  parametersPath: '$(parametersPath)'
+  parametersRepository: '$(Build.Repository.Name)'
+  install_tools: false
+  install_terraform: false
+  skipSuperLinter: false
+  FailOnFindings: true
+
+jobs:
+- job:
+  displayName: Run module tests
+  timeoutInMinutes: ${{ parameters.defaultJobTimeoutInMinutes }}
+  pool:
+    vmImage: ${{ parameters.vmImage }}
+
+  steps:
+  - checkout: self
+    persistCredentials: true
+
+  - ${{ if ne(parameters.checkoutRepositories, '') }}:
+      - ${{ each checkoutRepository in parameters.checkoutRepositories }}:
+          - checkout: ${{ checkoutRepository.repository }}
+            persistCredentials: true
+            fetchDepth: 1
+            path: 's/${{ checkoutRepository.path }}'
+  - task: ms-devlabs.custom-terraform-tasks.terraform-installer.terraform-installer-task.terraform-installer@0
+    displayName: 'Install Terraform'
+    inputs:
+      terraformVersion: latest
+   
+  - template: ./scan/pipeline-stage.yaml
+    parameters:
+      workingDirectory: ${{ parameters.modulePath }}
+      skipSuperLinter: ${{ parameters.skipSuperLinter }}
+      FailOnFindings: ${{ parameters.FailOnFindings }}

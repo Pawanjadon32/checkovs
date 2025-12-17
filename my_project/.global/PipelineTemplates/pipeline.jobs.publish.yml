@@ -1,0 +1,68 @@
+parameters:
+  moduleName: '$(prefixModule)-$(moduleName)'
+  modulePath: '$(modulePath)'
+  moduleVersion: '$(moduleVersion)'
+  versionOption: '$(versionOption)'
+  vstsFeedName: '$(vstsFeedName)'
+  vstsFeedProject: '' #'$(vstsFeedProject)'
+  vstsFeedOrganization: '$(vstsFeedOrganization)'
+  artifactName: '$(artifactName)'
+  poolName: '$(poolName)'
+  vmImage: '$(vmImage)'
+  defaultJobTimeoutInMinutes: 120
+  customVersion: "_"
+
+jobs:
+- job:
+displayName: 'Publish module'
+timeoutInMinutes: ${{ parameters.defaultJobTimeoutInMinutes }}
+pool:
+  vmImage: ${{ parameters.vmImage }}
+steps:
+- checkout: self
+
+# Package files to staging directory
+- task: CopyFiles@2
+  displayName: 'Copy module files'
+  inputs:
+    Contents: |
+      ${{ parameters.modulePath }}/*
+    flattenFolders: true
+    targetFolder: $(Build.ArtifactStagingDirectory)
+
+# Prepare variables for publishing
+- powershell: |
+    # Prepare variables for publishing
+    $moduleName = '$(( parameters.moduleName }}*'
+    $feedOrg = "${{ parameters.vstsFeedOrganization }}"
+    $feedProj = '${{ parameters.vstsFeedProject }}'
+    $feedName = '${{ parameters.vstsFeedName }}*'
+    $versionOption = '${{ parameters.versionOption }}'
+    $moduleVersion = '${{ parameters.moduleVersion }}'
+
+    # Set variables for UniversalPackages task
+    Write-Host "##vso[task.setvariable variable=lowerModuleName]$($moduleName.ToLower())"
+    Write-Host "##vso[task.setvariable variable-publishingMode]$versionOption"
+    Write-Host "##vso[task.setvariable variable=newWersionObject]$moduleVersion"
+  displayName: 'Prepare publish variables'
+
+# Publish to Universal Packages feed
+- task: UniversalPackages@0
+  displayName: 'Publish Universal Package ${{ parameters.moduleName }}'
+  condition: succeeded()
+  inputs:
+    command: publish
+    publishDirectory: $(Build.ArtifactStagingDirectory)
+    ${{ if eq(parameters.vstsFeedProject, '') }}:
+      vstsFeedPublish: "${{ parameters.vstsFeedName }}"
+    ${{ if ne(parameters.vstsFeedProject, '') }}:
+      vstsFeedPublish: "${{ parameters.vstsFeedProject }}/${{ parameters.vstsFeedName }}"
+    vstsFeedPackagePublish: '$(lowerModuleName)'
+    versionOption: '$(publishingMode)'
+    ${{ if ne(parameters.customVersion, '-') }}:
+      versionPublish: '${{ parameters.customVersion}}'
+    ${{ if eq(parameters.customVersion, '-') }}:
+      versionPublish: $(newVersionObject)'
+    packagePublishDescription: "${{ parameters.moduleName }}-module"
+    verbosity: 'error'
+  enabled: true
