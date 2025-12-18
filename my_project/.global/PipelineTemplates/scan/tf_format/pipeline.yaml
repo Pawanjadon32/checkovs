@@ -1,0 +1,48 @@
+parameters:
+- name: FailonFindings
+  default: false
+  type: boolean
+- name: TestRunTitle
+  default: $(Build.Repository.Name)_$(Build.SourceBranchName)_tflint
+  type: string
+- name: workingDirectory
+  type: string
+
+steps:
+- pwsh: |
+    Import-Module Name Pester MinimumVersion 5.0
+    $ErrorActionPreference = 'SilentlyContinue'
+    $PesterPreference = [PesterConfiguration]::Default
+    $PesterPreference.Output.Verbosity = "Detailed"
+    $PesterPreference.TestResult.OutputFormat = "JUnitXml"
+    $PesterPreference.TestResult.OutputPath = "$(Common.TestResultsDirectory)/TEST-TfFmt.xml"
+    $PesterPreference.TestResult.Enabled = $true
+    $PesterPreference.TestResult.TestSuiteName = "TfFmt"
+    $PesterPreference.Run.Throw = $false
+    $PesterPreference.Run.Exit = $false
+    $PesterPreference.Should.ErrorAction = 'Continue'
+
+    $TFfiles = $null
+    $TFfiles = (Get-ChildItem -Recurse -Filter *.tf).FullName
+
+    foreach ($file in $TFfiles) {
+      Describe "$(Resolve-Path -relative $File)" {
+        Context "Terraform Format"
+        It "Be Well Formatted" -testCases (LinterResults $(terraform -list-true-write-false diff $File) -join "") `
+          -peram ($LinterResults) {
+            $LinterResults | Should BeNullOrEmpty -ErrorAction Ignore
+          }
+      }
+    }
+
+    echo "##vso[artifact.upload containerfolder=TestReports; artifactname=TestReports]$(Common.TestResultsDirectory)/TEST-TfFmt.xml"
+    Write-Host '##vso[results.publish type=JUnit; mergeResults=false; runTitle=${{ parameters.TestRunTitle }}; publishRunAttachments=true; resultFiles=$(Common.TestResultsDirectory)/TEST-TfFmt.xml; failTaskOnFailedTests=true;testRunSystem=VSTS - PTR]''
+  displayName: TfFmt
+  condition: always()
+  continueOnError: true
+  errorActionPreference: SilentlyContinue
+  failOnStderr: false
+  workingDirectory: ${{ parameters.workingDirectory }}
+
+- ${{ if eq(parameters.FailonFindings, false) }}:
+  continueOnError: true

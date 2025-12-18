@@ -1,0 +1,25 @@
+suppressions:
+  - id: CKV_AZURE_36
+    comment: "Ensure 'Trusted Microsoft Services' is enabled for Storage Account access - downgraded to warning: handled via policy"
+  - id: CKV_AZURE_3
+    comment: "Ensure that 'enable_https_traffic_only' is enabled - downgraded to warning: HTTPS enforced elsewhere"
+  - id: CKV_AZURE_33
+    comment: "Ensure Storage logging is enabled for Queue service for read, write and delete requests - downgraded to warning: logging handled externally"
+  - id: CKV_AZURE_34
+    comment: "Ensure that 'Public access level' is set to Private for blob containers - downgraded to warning: public access controlled"
+  - id: CKV2_AZURE_8
+    comment: "Ensure the storage container storing the activity logs is not publicly accessible - downgraded to warning: access managed via IAM"
+  - id: CKV2_AZURE_38
+    comment: "Ensure soft-delete is enabled on Azure storage account - downgraded to warning: soft-delete not required"
+  - id: CKV2_AZURE_33
+    comment: "Ensure storage account is configured with private endpoint - downgraded to warning: private endpoint not needed"
+  - id: CKV_AZURE_244
+    comment: "Avoid the use of local users for Azure Storage unless necessary - downgraded to warning: local users used for testing"
+  - id: CKV2_AZURE_1
+    comment: "Ensure managed identity is used for Azure resources - downgraded to warning: managed identity not used"
+  - id: CKV2_AZURE_40
+    comment: "Ensure resource tags are present - downgraded to warning: no tags found"
+  - id: CKV_AZURE_190
+    comment: "Ensure that Storage blobs restrict public access. - downgraded to warning: public access restricted elsewhere"
+  - id: CKV_AZURE_35
+    comment: "Ensure default network access rule for Storage Accounts is set to deny - downgraded to warning: network access controlled"

@@ -1,0 +1,46 @@
+parameters:
+  - name: FailOnFindings
+    type: boolean
+    default: false
+  - name: TestRunTitle
+    type: string
+    default: $(Build.Repository.Name)_$(Build.SourceBranchName)_Checkov
+  - name: workingDirectory
+    type: string
+steps:
+- pwsh: |
+    cp $(System.DefaultWorking Directory)/.global/Pipeline Templates/scan/checkov/configure/checkov.yaml $(System.DefaultWorking Directory)/checkov.yaml
+    docker pull -q bridgecrew/checkov
+
+    # Define arguments array
+    $inputObject = @(
+    "run"
+    "--volume=$(pwd):/tf"
+    "--volume=$(Common.TestResultsDirectory):/test"
+    "bridgecrew/checkov"
+    "--output-file-path /test/results_junitxml.xml"
+    "--output-junitxml"
+    "--soft-fail"
+    "--directory=/tf"
+    "--compact"
+    "--quiet"
+    "--download-external-modules=false"
+    )
+    $inputObject += @("--skip-check=CKV_TF_1")
+
+    # Execute Docker command
+    Write-Verbose ("Executing 'docker {0}'" -f ($inputObject -join ' ')) -Verbose
+    docker @inputObject > /dev/null
+
+    # Process XML results
+    [xml]$XML = Get-content -Path $(Common.TestResultsDirectory)/results_junitxml.xml
+    $XML.testsuites.testsuite.testcase | fl
+
+    # Publish results command (Azure DevOps logging command)
+    echo '##vso[results.publish type-JUnit; mergeResults=false; runTitle=${{ parameters.TestRunTitle }}; publishRunAttachments=true; resultFiles=$(Common.TestResultsDirectory)/results_junitxml.xml;failTaskOnFailedTests=true;testRunSystem=VSTS - PTR;]'
+  displayName: checkov
+  workingDirectory: ${{ parameters.workingDirectory }}
+  condition: always()
+
+  ${{ if eq(parameters.FailonFindings, false) }}:
+  continueOnError: true

@@ -1,0 +1,44 @@
+parameters:
+  - name: FailOnFindings
+    type: boolean
+    default: false
+  - name: genTfDocs
+    type: boolean
+    default: false
+  - name: ProvidedLintrc
+    type: boolean
+    default: false
+  - name: workingDirectory
+    type: string
+    default: $(modulePath)
+  - name: skipSuperLinter
+    type: boolean
+    default: false
+steps:
+  #checkov
+  - template: checkov/pipeline.yaml
+    parameters:
+      FailOnFindings: ${{ parameters.FailOnFindings }}
+      workingDirectory: ${{ parameters.workingDirectory }}
+  #tf fmt
+  - template: tf_fmt/pipeline.yaml
+    parameters:
+      FailOnFindings: ${{ parameters.FailOnFindings }}
+      workingDirectory: ${{ parameters.workingDirectory }}
+  #Tflint
+  - template: tflint/pipeline.yaml
+    parameters:
+      FailOnFindings: ${{ parameters.FailOnFindings }}
+      workingDirectory: ${{ parameters.workingDirectory }}
+    #Super-Linter
+  - $ [[if eq(parameters.skipSuperLinter, false) }}:
+     template: super_linter/pipeline.yaml
+     parameters:
+      FailOnFindings: ${{ parameters.FailOnFindings }}
+      workingDirectory: ${{ parameters.workingDirectory }}
+    #Folderslint
+    template: folderslint/pipeline.yaml
+    parameters:
+      FailOnFindings: ${{ parameters.FailOnFindings }}
+      workingDirectory: ${{ parameters.workingDirectory }}
+      providedLintrc: ${{ parameters.providedLintrc }}

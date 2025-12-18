@@ -1,0 +1,23 @@
+parameters:
+- name: FailonFindings
+  default: false
+  type: boolean
+- name: TestRunTitle
+  default: $(moduleName)_$(Build.SourceBranchName)_tflint
+  type: string
+- name: workingDirectory
+  type: string
+
+steps:
+- script: |
+    echo "plugin \"terraform\" { enabled = true in preset \"all\" }\n\nplugin \"azurerm\" { enabled = true in }" > ${{ parameters.workingDirectory }}/.tflint.hcl
+    curl -s raw.githubusercontent.com | bash
+    tflint --init
+    tflint --format=junit -recursive > $(Common.TestResultsDirectory)/tflint.xml
+    echo "##vso[results.publish type=JUnit; mergeResults=false; runTitle=$(variables.TestRunTitle); publishRunAttachments=true; resultFiles=$(Common.TestResultsDirectory)/tflint.xml; failTaskOnFailedTests=true;testRunSystem=VSTS - PTR]"
+  displayName: tflint
+  condition: always()
+  workingDirectory: ${{ parameters.workingDirectory }}
+
+  ${{ if eq(parameters.FailOnFindings, false) }}:
+  continueOnError: true
