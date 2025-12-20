@@ -13,3 +13,9 @@ steps:
     workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
     backendType: 'selfConfigured'
     allowTelemetryCollection: true
+
+- task: TerraformCLI@2
+  inputs:
+    command: 'validate'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+    allowTelemetryCollection: true
