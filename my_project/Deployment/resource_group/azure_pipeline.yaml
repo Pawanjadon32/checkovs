@@ -10,6 +10,6 @@ steps:
 - task: TerraformCLI@2
   inputs:
     command: 'init'
-    workingDirectory: '$(System.DefaultWorkingDirectory)/modernisation/Deployment/resource_group'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/_Terraform/my_project/Deployment/resource_group'
     backendType: 'selfConfigured'
     allowTelemetryCollection: true
