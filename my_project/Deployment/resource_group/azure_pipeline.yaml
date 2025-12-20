@@ -16,6 +16,18 @@ steps:
 
 - task: TerraformCLI@2
   inputs:
-    command: 'validate'
+    command: 'plan'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+    allowTelemetryCollection: true
+
+- task: TerraformCLI@2
+  inputs:
+    command: 'apply'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+    allowTelemetryCollection: true
+
+- task: TerraformCLI@2
+  inputs:
+    command: 'destroy'
     workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
     allowTelemetryCollection: true
