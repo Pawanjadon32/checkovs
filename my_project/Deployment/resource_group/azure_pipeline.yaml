@@ -4,12 +4,12 @@ trigger:
 pool: Bestel_prd
 
 steps:
-# - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
-#   inputs:
-#     terraformVersion: 'latest'
+- task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
+  inputs:
+    terraformVersion: 'latest'
 - task: TerraformCLI@2
   inputs:
     command: 'init'
-    workingDirectory: '$(System.DefaultWorkingDirectory)/_Terraform/my_project/Deployment/resource_group'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
     backendType: 'selfConfigured'
     allowTelemetryCollection: true
