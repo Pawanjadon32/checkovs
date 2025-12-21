@@ -65,17 +65,33 @@ stages:
         backendType: 'selfConfigured'
         allowTelemetryCollection: true
 
-#     - task: TerraformCLI@2
-#       displayName: 'Terraform Apply (Deploy Infrastructure)'
-#       inputs:
-#         command: 'apply'
-#         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-#         allowTelemetryCollection: true
+    - task: TerraformCLI@2
+      displayName: 'Terraform Apply (Deploy Infrastructure)'
+      inputs:
+        command: 'apply'
+        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+        allowTelemetryCollection: true
+
+- stage: Destroy_stage
+  displayName: 'Manual validation'
+  jobs:
+  - job: WaitForValidation
+    pool: server    # 
+    timeoutInMinutes: 1440 # 
+    steps:
+    - task: ManualValidation@1
+      inputs:
+        notifyUsers: 'pawan@brijkishorgupta290gmail.onmicrosoft.com'
+        instructions: 'Please validate the terraform plan before apply.'
 
 
-#     - task: TerraformCLI@2
-#       displayName: 'Terraform Destroy (Cleanup)'
-#       inputs:
-#         command: 'destroy'
-#         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-#         allowTelemetryCollection: true
+  - job: Terraform_Destroy_Job
+    dependsOn: WaitForValidation
+    pool: Bestel_prd
+    steps:
+    - task: TerraformCLI@2
+      displayName: 'Terraform Destroy (Cleanup)'
+      inputs:
+        command: 'destroy'
+        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+        allowTelemetryCollection: true
