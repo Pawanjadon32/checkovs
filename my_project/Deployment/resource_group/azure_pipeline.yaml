@@ -33,13 +33,24 @@ jobs:
 
   - job: WaitForValidation
     dependsOn: Terraform_plan_Job
-    pool: server    # <--- यह सबसे ज़रूरी है (Agentless Job)
-    timeoutInMinutes: 1440 # 24 घंटे का समय
+    pool: server    # 
+    timeoutInMinutes: 1440 # 
     steps:
     - task: ManualValidation@1
       inputs:
         notifyUsers: 'pawan@brijkishorgupta290gmail.onmicrosoft.com'
         instructions: 'Please validate the terraform plan before apply.'
+
+
+  - job: Terraform_apply_Job
+    pool: Bestel_prd
+    steps:
+    - task: TerraformCLI@2
+      displayName: 'Terraform Apply (Deploy Infrastructure)'
+      inputs:
+        command: 'apply'
+        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+        allowTelemetryCollection: true
 
 # # 4. Terraform Apply 
 # - task: TerraformCLI@2
