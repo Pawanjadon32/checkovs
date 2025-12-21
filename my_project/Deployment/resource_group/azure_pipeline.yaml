@@ -5,7 +5,7 @@ pool: Bestel_prd
 
 jobs:
   # पहली जॉब: यहाँ Init और Plan चलेगा
-  - job: Terraform_latest_Job
+  - job: Terraform_plan_Job
     pool: Bestel_prd
     steps:
       - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
@@ -23,23 +23,23 @@ jobs:
           backendType: 'selfConfigured'
           allowTelemetryCollection: true
 
-# # 3. Terraform Plan 
-# - task: TerraformCLI@2
-#   displayName: 'Terraform Plan (Infrastructure Review)'
-#   inputs:
-#     command: 'plan'
-#     workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-#     allowTelemetryCollection: true
+      # 3. Terraform Plan 
+      - task: TerraformCLI@2
+        displayName: 'Terraform Plan (Infrastructure Review)'
+        inputs:
+          command: 'plan'
+          workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+          allowTelemetryCollection: true
 
-# - job: WaitForValidation
-#   dependsOn: TerraformPlan
-#   pool: server    # <--- यह सबसे ज़रूरी है (Agentless Job)
-#   timeoutInMinutes: 1440 # 24 घंटे का समय
-#   steps:
-#   - task: ManualValidation@1
-#     inputs:
-#       notifyUsers: 'pawan@brijkishorgupta290gmail.onmicrosoft.com'
-#       instructions: 'Please validate the terraform plan before apply.'
+  - job: WaitForValidation
+    dependsOn: Terraform_plan_Job
+    pool: server    # <--- यह सबसे ज़रूरी है (Agentless Job)
+    timeoutInMinutes: 1440 # 24 घंटे का समय
+    steps:
+    - task: ManualValidation@1
+      inputs:
+        notifyUsers: 'pawan@brijkishorgupta290gmail.onmicrosoft.com'
+        instructions: 'Please validate the terraform plan before apply.'
 
 # # 4. Terraform Apply 
 # - task: TerraformCLI@2
