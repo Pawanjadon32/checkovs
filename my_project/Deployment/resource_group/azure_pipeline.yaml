@@ -3,16 +3,19 @@ trigger:
 
 pool: Bestel_prd
 
-jobs:
-  # पहली जॉब: यहाँ Init और Plan चलेगा
-  - job: Terraform_plan_Job
+stages:
+
+# STAGE 1: Init और Plan
+- stage: PlanStage
+  displayName: 'Terraform Plan'
+  jobs:
+  - job: Terraform_Plan_Job
     pool: Bestel_prd
     steps:
       - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
         displayName: 'Install Latest Terraform'
         inputs:
           terraformVersion: 'latest'
-
 
 # 2. Terraform Init 
       - task: TerraformCLI@2
@@ -31,45 +34,49 @@ jobs:
           workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
           allowTelemetryCollection: true
 
-  - job: WaitForValidation
-    dependsOn: Terraform_plan_Job
-    pool: server    # 
-    timeoutInMinutes: 1440 # 
-    steps:
-    - task: ManualValidation@1
-      inputs:
-        notifyUsers: 'pawan@brijkishorgupta290gmail.onmicrosoft.com'
-        instructions: 'Please validate the terraform plan before apply.'
+
+# - stage: Deployment stage
+#   displayName: 'Manual validation'
+#   jobs:
+#   - job: WaitForValidation
+#     dependsOn: Terraform_plan_Job
+#     pool: server    # 
+#     timeoutInMinutes: 1440 # 
+#     steps:
+#     - task: ManualValidation@1
+#       inputs:
+#         notifyUsers: 'pawan@brijkishorgupta290gmail.onmicrosoft.com'
+#         instructions: 'Please validate the terraform plan before apply.'
 
 
-  - job: Terraform_apply_Job
-    dependsOn: WaitForValidation
-    pool: Bestel_prd
-    steps:
+#   # - job: Terraform_apply_Job
+#   #   dependsOn: WaitForValidation
+#   #   pool: Bestel_prd
+#   #   steps:
 
-    - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
-      displayName: 'Install Latest Terraform'
-      inputs:
-        terraformVersion: 'latest'
-    - task: TerraformCLI@2
-      displayName: 'Terraform Init (Resource Group)'
-      inputs:
-        command: 'init'
-        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-        backendType: 'selfConfigured'
-        allowTelemetryCollection: true
+#     - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
+#       displayName: 'Install Latest Terraform'
+#       inputs:
+#         terraformVersion: 'latest'
+#     - task: TerraformCLI@2
+#       displayName: 'Terraform Init (Resource Group)'
+#       inputs:
+#         command: 'init'
+#         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+#         backendType: 'selfConfigured'
+#         allowTelemetryCollection: true
 
-    - task: TerraformCLI@2
-      displayName: 'Terraform Apply (Deploy Infrastructure)'
-      inputs:
-        command: 'apply'
-        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-        allowTelemetryCollection: true
+#     - task: TerraformCLI@2
+#       displayName: 'Terraform Apply (Deploy Infrastructure)'
+#       inputs:
+#         command: 'apply'
+#         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+#         allowTelemetryCollection: true
 
 
-    - task: TerraformCLI@2
-      displayName: 'Terraform Destroy (Cleanup)'
-      inputs:
-        command: 'destroy'
-        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-        allowTelemetryCollection: true
+#     - task: TerraformCLI@2
+#       displayName: 'Terraform Destroy (Cleanup)'
+#       inputs:
+#         command: 'destroy'
+#         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+#         allowTelemetryCollection: true
