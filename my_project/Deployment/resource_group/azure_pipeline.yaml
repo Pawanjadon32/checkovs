@@ -52,18 +52,10 @@ jobs:
         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
         allowTelemetryCollection: true
 
-# # 4. Terraform Apply 
-# - task: TerraformCLI@2
-#   displayName: 'Terraform Apply (Deploy Infrastructure)'
-#   inputs:
-#     command: 'apply'
-#     workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-#     allowTelemetryCollection: true
 
-# # 5. Terraform Destroy 
-# - task: TerraformCLI@2
-#   displayName: 'Terraform Destroy (Cleanup)'
-#   inputs:
-#     command: 'destroy'
-#     workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-#     allowTelemetryCollection: true
+    - task: TerraformCLI@2
+      displayName: 'Terraform Destroy (Cleanup)'
+      inputs:
+        command: 'destroy'
+        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+        allowTelemetryCollection: true
