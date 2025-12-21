@@ -48,22 +48,22 @@ stages:
         instructions: 'Please validate the terraform plan before apply.'
 
 
-#   # - job: Terraform_apply_Job
-#   #   dependsOn: WaitForValidation
-#   #   pool: Bestel_prd
-#   #   steps:
+  - job: Terraform_apply_Job
+    dependsOn: WaitForValidation
+    pool: Bestel_prd
+    steps:
 
-#     - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
-#       displayName: 'Install Latest Terraform'
-#       inputs:
-#         terraformVersion: 'latest'
-#     - task: TerraformCLI@2
-#       displayName: 'Terraform Init (Resource Group)'
-#       inputs:
-#         command: 'init'
-#         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-#         backendType: 'selfConfigured'
-#         allowTelemetryCollection: true
+    - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
+      displayName: 'Install Latest Terraform'
+      inputs:
+        terraformVersion: 'latest'
+    - task: TerraformCLI@2
+      displayName: 'Terraform Init (Resource Group)'
+      inputs:
+        command: 'init'
+        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+        backendType: 'selfConfigured'
+        allowTelemetryCollection: true
 
 #     - task: TerraformCLI@2
 #       displayName: 'Terraform Apply (Deploy Infrastructure)'
