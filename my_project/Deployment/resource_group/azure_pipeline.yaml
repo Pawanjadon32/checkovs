@@ -3,42 +3,62 @@ trigger:
 
 pool: Bestel_prd
 
-steps:
-# 1. Terraform 
-- task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
-  displayName: 'Install Latest Terraform'
-  inputs:
-    terraformVersion: 'latest'
+jobs:
+  # पहली जॉब: यहाँ Init और Plan चलेगा
+  - job: Terraform_latest_Job
+    pool: Bestel_prd
+    steps:
+      - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
+        displayName: 'Install Latest Terraform'
+        inputs:
+          terraformVersion: 'latest'
 
-# 2. Terraform Init 
-- task: TerraformCLI@2
-  displayName: 'Terraform Init (Resource Group)'
-  inputs:
-    command: 'init'
-    workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-    backendType: 'selfConfigured'
-    allowTelemetryCollection: true
+# steps:
+# # 1. Terraform 
+# - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
+#   displayName: 'Install Latest Terraform'
+#   inputs:
+#     terraformVersion: 'latest'
 
-# 3. Terraform Plan 
-- task: TerraformCLI@2
-  displayName: 'Terraform Plan (Infrastructure Review)'
-  inputs:
-    command: 'plan'
-    workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-    allowTelemetryCollection: true
+# # 2. Terraform Init 
+# - task: TerraformCLI@2
+#   displayName: 'Terraform Init (Resource Group)'
+#   inputs:
+#     command: 'init'
+#     workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+#     backendType: 'selfConfigured'
+#     allowTelemetryCollection: true
 
-# 4. Terraform Apply 
-- task: TerraformCLI@2
-  displayName: 'Terraform Apply (Deploy Infrastructure)'
-  inputs:
-    command: 'apply'
-    workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-    allowTelemetryCollection: true
+# # 3. Terraform Plan 
+# - task: TerraformCLI@2
+#   displayName: 'Terraform Plan (Infrastructure Review)'
+#   inputs:
+#     command: 'plan'
+#     workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+#     allowTelemetryCollection: true
 
-# 5. Terraform Destroy 
-- task: TerraformCLI@2
-  displayName: 'Terraform Destroy (Cleanup)'
-  inputs:
-    command: 'destroy'
-    workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-    allowTelemetryCollection: true
+# - job: WaitForValidation
+#   dependsOn: TerraformPlan
+#   pool: server    # <--- यह सबसे ज़रूरी है (Agentless Job)
+#   timeoutInMinutes: 1440 # 24 घंटे का समय
+#   steps:
+#   - task: ManualValidation@1
+#     inputs:
+#       notifyUsers: 'pawan@brijkishorgupta290gmail.onmicrosoft.com'
+#       instructions: 'Please validate the terraform plan before apply.'
+
+# # 4. Terraform Apply 
+# - task: TerraformCLI@2
+#   displayName: 'Terraform Apply (Deploy Infrastructure)'
+#   inputs:
+#     command: 'apply'
+#     workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+#     allowTelemetryCollection: true
+
+# # 5. Terraform Destroy 
+# - task: TerraformCLI@2
+#   displayName: 'Terraform Destroy (Cleanup)'
+#   inputs:
+#     command: 'destroy'
+#     workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+#     allowTelemetryCollection: true
