@@ -7,7 +7,7 @@ stages:
 
 # STAGE 1: Init और Plan
 - stage: PlanStage
-  displayName: 'Terraform Plan'
+  displayName: 'Plan'
   jobs:
   - job: Terraform_Plan_Job
     pool: Bestel_prd
@@ -36,7 +36,7 @@ stages:
 
 
 - stage: Deployment_stage
-  displayName: 'Manual validation'
+  displayName: 'Deployment'
   jobs:
   - job: WaitForValidation
     pool: server    # 
@@ -73,7 +73,7 @@ stages:
         allowTelemetryCollection: true
 
 - stage: Destroy_stage
-  displayName: 'Manual validation'
+  displayName: 'Destroy'
   jobs:
   - job: WaitForValidation
     pool: server    # 
