@@ -47,6 +47,14 @@ jobs:
     pool: Bestel_prd
     steps:
     - task: TerraformCLI@2
+      displayName: 'Terraform Init (Resource Group)'
+      inputs:
+        command: 'init'
+        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+        backendType: 'selfConfigured'
+        allowTelemetryCollection: true
+
+    - task: TerraformCLI@2
       displayName: 'Terraform Apply (Deploy Infrastructure)'
       inputs:
         command: 'apply'
