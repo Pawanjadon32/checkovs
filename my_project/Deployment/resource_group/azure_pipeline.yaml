@@ -13,21 +13,15 @@ jobs:
         inputs:
           terraformVersion: 'latest'
 
-# steps:
-# # 1. Terraform 
-# - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
-#   displayName: 'Install Latest Terraform'
-#   inputs:
-#     terraformVersion: 'latest'
 
-# # 2. Terraform Init 
-# - task: TerraformCLI@2
-#   displayName: 'Terraform Init (Resource Group)'
-#   inputs:
-#     command: 'init'
-#     workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-#     backendType: 'selfConfigured'
-#     allowTelemetryCollection: true
+# 2. Terraform Init 
+      - task: TerraformCLI@2
+        displayName: 'Terraform Init (Resource Group)'
+        inputs:
+          command: 'init'
+          workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+          backendType: 'selfConfigured'
+          allowTelemetryCollection: true
 
 # # 3. Terraform Plan 
 # - task: TerraformCLI@2
