@@ -3,7 +3,6 @@ pr:
  - modernisation
 
  
- 
 pool: Bestel_prd
 
 stages:
