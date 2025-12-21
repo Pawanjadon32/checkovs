@@ -43,6 +43,7 @@ jobs:
 
 
   - job: Terraform_apply_Job
+    dependsOn: WaitForValidation
     pool: Bestel_prd
     steps:
     - task: TerraformCLI@2
