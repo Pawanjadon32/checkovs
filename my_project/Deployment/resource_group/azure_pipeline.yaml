@@ -1,5 +1,6 @@
-trigger:
-- modernization
+trigger: none
+pr:
+ - modernisation
 
 pool: Bestel_prd
 
