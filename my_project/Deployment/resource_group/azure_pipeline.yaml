@@ -35,18 +35,17 @@ stages:
           allowTelemetryCollection: true
 
 
-# - stage: Deployment stage
-#   displayName: 'Manual validation'
-#   jobs:
-#   - job: WaitForValidation
-#     dependsOn: Terraform_plan_Job
-#     pool: server    # 
-#     timeoutInMinutes: 1440 # 
-#     steps:
-#     - task: ManualValidation@1
-#       inputs:
-#         notifyUsers: 'pawan@brijkishorgupta290gmail.onmicrosoft.com'
-#         instructions: 'Please validate the terraform plan before apply.'
+- stage: Deployment_stage
+  displayName: 'Manual validation'
+  jobs:
+  - job: WaitForValidation
+    pool: server    # 
+    timeoutInMinutes: 1440 # 
+    steps:
+    - task: ManualValidation@1
+      inputs:
+        notifyUsers: 'pawan@brijkishorgupta290gmail.onmicrosoft.com'
+        instructions: 'Please validate the terraform plan before apply.'
 
 
 #   # - job: Terraform_apply_Job
