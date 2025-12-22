@@ -4,7 +4,13 @@ pr:
 
 pool: Bestel_prd
 
-
+parameters:
+  - name: environment
+    type: string
+    default: 'dev'
+    values:
+      - dev
+      - prod
 
 stages:
 # STAGE 1: Init और Plan
