@@ -1,2 +1,2 @@
-name     = "bestel_rg_nonprd"
+name     = "devid_rg_nonprd"
 location = "East US"
