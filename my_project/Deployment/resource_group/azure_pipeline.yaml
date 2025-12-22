@@ -4,13 +4,13 @@ pr:
 
 pool: Bestel_prd
 
-# parameters:
-#   - name: environment
-#     type: string
-#     default: 'dev'
-#     values:
-#       - dev
-#       - prod
+parameters:
+  - name: environment
+    type: string
+    default: 'dev'
+    values:
+      - dev
+      - prod
 
 stages:
 # STAGE 1: Init और Plan
@@ -31,7 +31,6 @@ stages:
         inputs:
           command: 'init'
           workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-          commandOptions: '-var-file="input_files/prod.terraform.tfvars"'
           backendType: 'selfConfigured'
           allowTelemetryCollection: true
 
@@ -41,7 +40,7 @@ stages:
         inputs:
           command: 'plan'
           workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-          commandOptions: '-var-file="input_files/prod.terraform.tfvars"'
+          commandOptions: '-var-file="input_files/${{ parameters.environment }}.terraform.tfvars"'
           allowTelemetryCollection: true
 
 
