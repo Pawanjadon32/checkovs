@@ -4,6 +4,9 @@ pr:
 
 pool: Bestel_prd
 
+variables:
+
+  ashok: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
 parameters:
   - name: environment
     type: string
@@ -30,7 +33,7 @@ stages:
         displayName: 'Terraform Init (Resource Group)'
         inputs:
           command: 'init'
-          workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+          workingDirectory: ${{variables.ashok}}
           backendType: 'selfConfigured'
           allowTelemetryCollection: true
 
@@ -39,7 +42,7 @@ stages:
         displayName: 'Terraform Plan (Infrastructure Review)'
         inputs:
           command: 'plan'
-          workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+          workingDirectory: '${{variables.ashok}}'
           commandOptions: '-var-file="input_files/${{ parameters.environment }}.terraform.tfvars"'
           allowTelemetryCollection: true
 
