@@ -41,6 +41,7 @@ stages:
         inputs:
           command: 'plan'
           workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+          commandOptions: '-var-file="prod.terraform.tfvars"'
           allowTelemetryCollection: true
 
 
