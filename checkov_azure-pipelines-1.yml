@@ -3,6 +3,34 @@ trigger: none
 pool: Bestel_prd
 
 variables:
+  workingDir: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
 
-  ashok: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+stages:
+# STAGE 1: Checkov Security Scan
+- stage: SecurityScan
+  displayName: 'Security Scan'
+  jobs:
+  - job: Checkov_Scan
+    pool: Bestel_prd
+    steps:
+      - script: |
+          # Checkov इंस्टॉल करना
+          pip3 install checkov
+        displayName: 'Install Checkov'
 
+      - script: |
+          # Checkov 
+          # --directory:
+          # --soft-fail:
+          # --output junitxml: 
+          checkov --directory $(workingDir) --output junitxml --soft-fail > $(System.DefaultWorkingDirectory)/checkov-report.xml
+        displayName: 'Run Checkov Scan'
+
+      # Checkov report publish
+      - task: PublishTestResults@2
+        displayName: 'Publish Checkov Results'
+        inputs:
+          testResultsFormat: 'JUnit'
+          testResultsFiles: '$(System.DefaultWorkingDirectory)/checkov-report.xml'
+          testRunTitle: 'Checkov Static Analysis'
+        condition: always()
