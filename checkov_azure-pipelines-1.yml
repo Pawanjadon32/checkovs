@@ -14,11 +14,6 @@ stages:
     pool: Bestel_prd
     steps:
       - script: |
-          # Checkov इंस्टॉल करना
-          pip3 install checkov
-        displayName: 'Install Checkov'
-
-      - script: |
           # Checkov 
           # --directory:
           # --soft-fail:
