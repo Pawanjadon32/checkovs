@@ -13,6 +13,13 @@ stages:
   - job: Checkov_Scan
     pool: Bestel_prd
     steps:
+      # Step 1: Checkov इंस्टॉल करें
+      - script: |
+          pip3 install --upgrade pip
+          pip3 install checkov
+        displayName: 'Install Checkov'
+
+      # Step 2: अब Checkov रन करें
       - task: CmdLine@2
         inputs:
           script: 'checkov --directory $(workingDir) --output junitxml --soft-fail > $(System.DefaultWorkingDirectory)/checkov-report.xml'
