@@ -12,5 +12,5 @@ stages:
     steps:
     - task: CmdLine@2
       inputs:
-        script: 'checkov -d . -o cli'
+        script: '/mnt/c/Users/Pawan/Downloads/dist/checkov -d . -o cli'
         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
