@@ -15,5 +15,5 @@ stages:
     steps:
     - task: CmdLine@2
       inputs:
-        script: 'checkov -d $(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group -0 cli'
+        script: '"C:\Users\Pawan\Downloads\dist\checkov.exe -d $(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group -0 cli'
         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
