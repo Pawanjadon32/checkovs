@@ -20,7 +20,7 @@ stages:
       displayName: 'Run Checkov and Export Results'
       inputs:
         script: |
-          /mnt/c/Users/Pawan/Downloads/dist/checkov -d . -o junitxml --soft-fail > $(resultsDir)/checkov-junit.xml
+          /mnt/c/Users/Pawan/Downloads/dist/checkov -d . -o junitxml | tee $(resultsDir)/checkov-junit.xml
         workingDirectory: $(workingDir)
 
     - task: PublishTestResults@2
