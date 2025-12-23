@@ -20,15 +20,15 @@ stages:
       displayName: 'Run Checkov and Export Results'
       inputs:
         script: |
-          /mnt/c/Users/Pawan/Downloads/dist/checkov -d . -o cli
+          /mnt/c/Users/Pawan/Downloads/dist/checkov -d . -o junitxml --soft-fail > $(resultsDir)/checkov-junit.xml
         workingDirectory: $(workingDir)
 
-    # - task: PublishTestResults@2
-    #   displayName: 'Publish Checkov Results'
-    #   inputs:
-    #     testResultsFormat: 'JUnit'
-    #     testResultsFiles: '**/checkov-junit.xml'
-    #     searchFolder: $(resultsDir)
-    #     testRunTitle: 'Checkov Security Scan Results'
-    #   condition: always()
-# junitxml --soft-fail | tee $(resultsDir)/checkov-junit.xml
+    - task: PublishTestResults@2
+      displayName: 'Publish Checkov Results'
+      inputs:
+        testResultsFormat: 'JUnit'
+        testResultsFiles: '**/checkov-junit.xml'
+        searchFolder: $(resultsDir)
+        testRunTitle: 'Checkov Security Scan Results'
+      condition: always()
+# 
