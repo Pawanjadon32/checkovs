@@ -13,24 +13,7 @@ stages:
   - job: Checkov_Scan
     pool: Bestel_prd
     steps:
-      # Step 1: Checkov इंस्टॉल करें
-      - script: |
-          pip3 install --upgrade pip
-          pip3 install checkov
-        displayName: 'Install Checkov'
-
-      # Step 2: अब Checkov रन करें
-      - task: CmdLine@2
-        inputs:
-          script: 'checkov --directory $(workingDir) --output junitxml --soft-fail > $(System.DefaultWorkingDirectory)/checkov-report.xml'
-          workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-
-
-      # Checkov report publish
-      - task: PublishTestResults@2
-        displayName: 'Publish Checkov Results'
-        inputs:
-          testResultsFormat: 'JUnit'
-          testResultsFiles: '$(System.DefaultWorkingDirectory)/checkov-report.xml'
-          testRunTitle: 'Checkov Static Analysis'
-        condition: always()
+    - task: CmdLine@2
+      inputs:
+        script: 'checkov -d $(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group -0 cli'
+        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
