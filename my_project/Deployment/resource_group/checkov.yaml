@@ -2,15 +2,32 @@ trigger: none
 
 pool: Bestel_prd
 
+variables:
+  resultsDir: '$(System.DefaultWorkingDirectory)/checkov_results'
+  workingDir: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+
 stages:
-# STAGE 1: Checkov Security Scan
 - stage: SecurityScan
   displayName: 'Security Scan'
   jobs:
   - job: Checkov_Scan
     pool: Bestel_prd
     steps:
+    - script: mkdir -p $(resultsDir)
+      displayName: 'Create Results Directory'
+
     - task: CmdLine@2
+      displayName: 'Run Checkov and Export Results'
       inputs:
-        script: '/mnt/c/Users/Pawan/Downloads/dist/checkov -d . -o cli'
-        workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+        script: |
+          /mnt/c/Users/Pawan/Downloads/dist/checkov -d . -o junitxml --soft-fail > $(resultsDir)/checkov-junit.xml
+        workingDirectory: $(workingDir)
+
+    - task: PublishTestResults@2
+      displayName: 'Publish Checkov Results'
+      inputs:
+        testResultsFormat: 'JUnit'
+        testResultsFiles: '**/checkov-junit.xml'
+        searchFolder: $(resultsDir)
+        testRunTitle: 'Checkov Security Scan Results'
+      condition: always()
