@@ -2,9 +2,6 @@ trigger: none
 
 pool: Bestel_prd
 
-variables:
-  workingDir: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
-
 stages:
 # STAGE 1: Checkov Security Scan
 - stage: SecurityScan
@@ -15,5 +12,5 @@ stages:
     steps:
     - task: CmdLine@2
       inputs:
-        script: '"C:\Users\Pawan\Downloads\dist\checkov.exe" -d $(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group -o cli'
+        script: 'checkov -d $(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group -o cli'
         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
