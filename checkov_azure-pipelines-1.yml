@@ -1,0 +1,8 @@
+trigger: none
+
+pool: Bestel_prd
+
+variables:
+
+  ashok: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+
