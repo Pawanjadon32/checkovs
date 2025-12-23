@@ -12,5 +12,5 @@ stages:
     steps:
     - task: CmdLine@2
       inputs:
-        script: 'checkov -d $(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group -o cli'
+        script: 'checkov -d . -o cli'
         workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
