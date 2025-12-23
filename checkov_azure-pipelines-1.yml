@@ -13,13 +13,11 @@ stages:
   - job: Checkov_Scan
     pool: Bestel_prd
     steps:
-      - script: |
-          # Checkov 
-          # --directory:
-          # --soft-fail:
-          # --output junitxml: 
-          checkov --directory $(workingDir) --output junitxml --soft-fail > $(System.DefaultWorkingDirectory)/checkov-report.xml
-        displayName: 'Run Checkov Scan'
+      - task: CmdLine@2
+        inputs:
+          script: 'checkov --directory $(workingDir) --output junitxml --soft-fail > $(System.DefaultWorkingDirectory)/checkov-report.xml'
+          workingDirectory: '$(System.DefaultWorkingDirectory)/my_project/Deployment/resource_group'
+
 
       # Checkov report publish
       - task: PublishTestResults@2
