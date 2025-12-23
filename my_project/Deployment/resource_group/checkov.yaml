@@ -20,6 +20,7 @@ stages:
       displayName: 'Run Checkov and Export Results'
       inputs:
         script: |
+          set -o pipefail
           /mnt/c/Users/Pawan/Downloads/dist/checkov -d . -o junitxml | tee $(resultsDir)/checkov-junit.xml
         workingDirectory: $(workingDir)
 
